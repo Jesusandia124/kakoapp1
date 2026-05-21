@@ -1,0 +1,1876 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Kako - DJ Infantil Pro</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Fredoka', 'sans-serif'],
+                    },
+                    colors: {
+                        kako: {
+                            bg: '#f8fafc', 
+                            card: '#ffffff',
+                            primary: '#ec4899', 
+                            secondary: '#3b82f6', 
+                            accent: '#f59e0b', 
+                            success: '#10b981', 
+                            purple: '#8b5cf6', 
+                            cyan: '#06b6d4'
+                        }
+                    },
+                    boxShadow: {
+                        'neon-pink': '0 0 20px rgba(236, 72, 153, 0.5)',
+                        'neon-blue': '0 0 20px rgba(59, 130, 246, 0.5)',
+                        'neon-amber': '0 0 20px rgba(245, 158, 11, 0.6)',
+                        'neon-heart': '0 0 15px rgba(236, 72, 153, 0.8)',
+                        'soft': '0 10px 30px -5px rgba(0, 0, 0, 0.08), 0 8px 15px -6px rgba(0, 0, 0, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: linear-gradient(135deg, #f1f5f9, #e2e8f0);
+            overscroll-behavior-y: contain; 
+            touch-action: manipulation;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        /* Splash Screen Mejorado para Legibilidad Máxima */
+        .splash-letter {
+            display: inline-block;
+            animation: bounce-letter 1.2s infinite ease-in-out;
+            text-shadow: 0 4px 0px rgba(0,0,0,0.15), 0 12px 24px rgba(0,0,0,0.2);
+            -webkit-text-stroke: 3px #ffffff;
+        }
+        .splash-letter:nth-child(1) { animation-delay: 0.1s; color: #ec4899; }
+        .splash-letter:nth-child(2) { animation-delay: 0.2s; color: #3b82f6; }
+        .splash-letter:nth-child(3) { animation-delay: 0.3s; color: #f59e0b; }
+        .splash-letter:nth-child(4) { animation-delay: 0.4s; color: #10b981; }
+
+        @keyframes bounce-letter {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-35px) scale(1.2) rotate(8deg); }
+        }
+
+        /* Destello / Flash de luz */
+        #destello {
+            transition: opacity 0.6s cubic-bezier(0.1, 0.8, 0.3, 1);
+        }
+
+        /* Animación interactiva de botones */
+        .btn-press:active {
+            transform: scale(0.92);
+            transition: transform 0.05s;
+        }
+
+        .playing-pulse {
+            animation: pulse-ring 1.8s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0.8); }
+            70% { box-shadow: 0 0 0 14px rgba(236, 72, 153, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(236, 72, 153, 0); }
+        }
+
+        /* Deslizador de volumen personalizado */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 22px;
+            width: 22px;
+            border-radius: 50%;
+            background: #ffffff;
+            cursor: pointer;
+            margin-top: -7px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.15);
+            border: 2px solid currentColor;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 8px;
+            cursor: pointer;
+            background: #e2e8f0;
+            border-radius: 4px;
+        }
+        
+        .song-item.active {
+            background-color: #fce7f3; 
+            border-left: 6px solid #ec4899;
+        }
+
+        /* Ocultar barra de scroll */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        /* Glassmorphism Panel */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.5);
+        }
+
+        /* Transición suave para reproductor emergente */
+        #music-player-panel {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+    </style>
+</head>
+<body class="text-gray-800 h-screen flex flex-col overflow-hidden selection:bg-kako-primary selection:text-white">
+
+    <!-- SPLASH SCREEN INTRO (SÓLO EL NOMBRE KAKO - ULTRA LEGIBLE) -->
+    <div id="splash-screen" class="fixed inset-0 bg-gradient-to-br from-violet-600 via-pink-500 to-amber-400 z-50 flex flex-col items-center justify-center text-center">
+        <div class="scale-125 sm:scale-150 bg-white/10 px-8 py-10 rounded-[40px] backdrop-blur-md border border-white/20 shadow-2xl">
+            <span class="splash-letter text-7xl sm:text-8xl font-black tracking-tight">K</span>
+            <span class="splash-letter text-7xl sm:text-8xl font-black tracking-tight">a</span>
+            <span class="splash-letter text-7xl sm:text-8xl font-black tracking-tight">k</span>
+            <span class="splash-letter text-7xl sm:text-8xl font-black tracking-tight">o</span>
+        </div>
+    </div>
+
+    <!-- CAPA DE DESTELLO (FLASH) -->
+    <div id="destello" class="fixed inset-0 bg-white opacity-0 pointer-events-none z-50"></div>
+
+    <!-- ESTRUCTURA PRINCIPAL DE LA APP -->
+    <!-- Encabezado -->
+    <header class="pt-4 pb-1 px-6 flex justify-between items-center z-10 shrink-0">
+        <h1 class="text-3xl font-black tracking-wide text-transparent bg-clip-text bg-gradient-to-r from-kako-primary via-kako-purple to-kako-secondary drop-shadow-sm flex items-center gap-1.5">
+            <i class="fa-solid fa-compact-disc text-kako-primary text-2xl animate-spin" style="animation-duration: 4s;"></i>
+            Kako
+        </h1>
+        <div class="flex gap-2 items-center">
+            <!-- Botón de Corazón (Biografía) -->
+            <button onclick="openBioModal()" class="w-10 h-10 rounded-full bg-pink-500 hover:bg-pink-600 text-white flex items-center justify-center shadow-neon-heart animate-pulse btn-press">
+                <i class="fa-solid fa-heart text-lg"></i>
+            </button>
+            
+            <!-- Botón Panel de Control -->
+            <button onclick="openConfigModal()" class="bg-white/80 hover:bg-white text-gray-600 px-3 py-2 rounded-full text-xs font-bold border border-white/60 flex items-center gap-1.5 shadow-sm btn-press">
+                <i class="fa-solid fa-sliders text-kako-primary"></i> Organizar
+            </button>
+        </div>
+    </header>
+
+    <!-- Área de Contenido Principal -->
+    <main class="flex-1 overflow-hidden flex flex-col px-4 pb-4 gap-3 relative z-0">
+        
+        <!-- Panel de Efectos Rápidos (ARRIBA) -->
+        <div class="glass-panel rounded-3xl p-4 shadow-soft shrink-0 border border-white/50 z-20">
+            <div class="flex justify-between items-center mb-3">
+                <h2 class="font-bold text-gray-700 text-sm sm:text-base flex items-center gap-1.5">
+                    <i class="fa-solid fa-wand-magic-sparkles text-kako-accent animate-pulse"></i> 
+                    Efectos Especiales
+                </h2>
+                <!-- Volumen de Efectos -->
+                <div class="flex items-center gap-2 w-1/2 justify-end">
+                    <button onclick="resetSfxToDefault()" class="text-[10px] text-gray-400 hover:text-kako-primary flex items-center gap-1 bg-gray-100 px-2.5 py-1 rounded-lg transition-all" title="Restablecer efectos originales">
+                        <i class="fa-solid fa-trash-arrow-up"></i> Reiniciar
+                    </button>
+                    <div class="flex items-center gap-1.5 w-24">
+                        <i class="fa-solid fa-volume-low text-[10px] text-gray-400"></i>
+                        <input type="range" id="vol-sfx" min="0" max="1" step="0.01" value="1" oninput="changeSfxVolume(this.value)" class="text-kako-accent">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Grid de Efectos Autogenerado (¡Sin botones X flotantes!) -->
+            <div id="sfx-grid" class="grid grid-cols-3 gap-2 sm:grid-cols-6 max-h-[160px] overflow-y-auto no-scrollbar pr-1">
+                <!-- Se llena dinámicamente con JS -->
+            </div>
+        </div>
+
+        <!-- Barra de Categorías del DJ (Deslizable horizontalmente) -->
+        <div id="category-tabs-container" class="flex gap-2 overflow-x-auto no-scrollbar py-1 shrink-0 px-1">
+            <!-- Botones autogenerados por JS -->
+        </div>
+
+        <!-- Lista Unificada de Canciones dividida por Categorías -->
+        <div class="glass-panel rounded-3xl flex-1 overflow-y-auto no-scrollbar shadow-soft relative border border-white/50 p-4" id="song-list-container">
+            <!-- El árbol de categorías y canciones se renderiza aquí dinámicamente -->
+            <div id="dynamic-sections-container" class="flex flex-col gap-6"></div>
+        </div>
+
+        <!-- Controles del Reproductor (Aparece al seleccionar música) -->
+        <div id="music-player-panel" class="glass-panel rounded-3xl p-4 shadow-soft shrink-0 border border-white/50 translate-y-full opacity-0 max-h-0 pointer-events-none hidden">
+            <!-- Cabecera del control de pista -->
+            <div class="flex items-center justify-between mb-3 border-b border-gray-100 pb-2">
+                <span class="text-[10px] font-bold tracking-widest text-kako-primary uppercase flex items-center gap-1">
+                    <i class="fa-solid fa-circle text-red-500 animate-ping mr-1" style="width: 6px; height: 6px;"></i> EN EL AIRE
+                </span>
+                <button onclick="hideMusicPlayer()" class="text-gray-400 hover:text-red-500 w-6 h-6 rounded-full bg-gray-100 flex items-center justify-center btn-press">
+                    <i class="fa-solid fa-chevron-down text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Info pista activa -->
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-3 overflow-hidden">
+                    <div id="music-disc" class="w-12 h-12 rounded-full bg-gradient-to-br from-kako-primary to-kako-purple flex items-center justify-center text-white shadow-md transition-transform duration-500">
+                        <i class="fa-solid fa-compact-disc text-xl"></i>
+                    </div>
+                    <div class="overflow-hidden">
+                        <h3 id="current-song-title" class="font-bold text-sm text-gray-800 truncate">Elige una melodía</h3>
+                        <p id="current-song-artist" class="text-[10px] text-gray-400 truncate">Sintetizador Kako DJ</p>
+                    </div>
+                </div>
+                <!-- Visualizador de ondas -->
+                <div class="flex items-end gap-1 h-5 shrink-0" id="audio-visualizer">
+                    <div class="w-1 bg-kako-primary rounded-t-sm h-full animate-pulse" style="animation-duration: 0.4s"></div>
+                    <div class="w-1 bg-kako-secondary rounded-t-sm h-3/5 animate-pulse" style="animation-duration: 0.6s"></div>
+                    <div class="w-1 bg-kako-accent rounded-t-sm h-4/5 animate-pulse" style="animation-duration: 0.5s"></div>
+                    <div class="w-1 bg-kako-purple rounded-t-sm h-2/5 animate-pulse" style="animation-duration: 0.7s"></div>
+                </div>
+            </div>
+
+            <!-- Panel de botones de play y loop -->
+            <div class="flex justify-between items-center px-2 mb-3">
+                <button onclick="toggleLoop()" id="btn-loop" class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 btn-press transition-colors">
+                    <i class="fa-solid fa-repeat text-sm"></i>
+                </button>
+                
+                <div class="flex items-center gap-3">
+                    <button onclick="playPrevious()" class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 shadow-inner btn-press">
+                        <i class="fa-solid fa-backward-step text-sm"></i>
+                    </button>
+                    
+                    <button onclick="togglePlayMusic()" id="btn-play-music" class="w-14 h-14 rounded-full bg-gradient-to-r from-kako-primary to-pink-400 flex items-center justify-center text-white shadow-neon-pink btn-press transform transition-all hover:scale-105">
+                        <i class="fa-solid fa-play text-xl ml-1" id="play-icon"></i>
+                    </button>
+                    
+                    <button onclick="playNext()" class="w-10 h-10 rounded-full bg-gray-100 flex items-center justify-center text-gray-700 shadow-inner btn-press">
+                        <i class="fa-solid fa-forward-step text-sm"></i>
+                    </button>
+                </div>
+
+                <button onclick="toggleMuteMusic()" id="btn-mute-music" class="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:bg-gray-100 btn-press transition-colors">
+                    <i class="fa-solid fa-volume-high text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Deslizador de volumen musical -->
+            <div class="flex items-center gap-3 px-2 text-kako-primary">
+                <i class="fa-solid fa-volume-low text-xs text-gray-400"></i>
+                <input type="range" id="vol-music" min="0" max="1" step="0.01" value="0.7" oninput="changeMusicVolume(this.value)" class="text-kako-primary">
+                <i class="fa-solid fa-headphones text-xs"></i>
+            </div>
+        </div>
+    </main>
+
+    <!-- VENTANA MODAL: BIOGRAFÍA / CORAZÓN -->
+    <div id="bio-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden opacity-0 transition-all duration-300">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-11/12 shadow-2xl transform scale-90 transition-transform duration-300 max-h-[85vh] flex flex-col">
+            <div class="flex justify-between items-center mb-4 border-b border-gray-100 pb-2">
+                <h3 class="text-xl font-extrabold text-pink-600 flex items-center gap-2">
+                    <i class="fa-solid fa-heart animate-bounce text-pink-500"></i> Conoce Kako DJ
+                </h3>
+                <button onclick="closeBioModal()" class="text-gray-400 hover:text-red-500 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto no-scrollbar pr-1 text-sm text-gray-700 space-y-4 leading-relaxed">
+                <p class="font-bold text-base text-gray-800">¡Hola amiguito! 👋🎉</p>
+                <p>
+                    Somos <strong>Kako</strong>, una app creada especialmente para las personas que están comenzando en el mundo de los shows infantiles y para DJs que aún no cuentan con una laptop o equipos profesionales para sus eventos. 🎵✨
+                </p>
+                <p>
+                    Nuestra misión es ayudarte a crecer, animar y hacer felices a muchas personas de una manera fácil, divertida y profesional. Por eso, diseñamos Kako pensando en ustedes: emprendedores, soñadores y artistas que quieren dar lo mejor en cada fiesta. 🎈🎤
+                </p>
+                <p>
+                    Como DJ, sabemos que tu show debe ser dinámico. Por eso, hemos habilitado la opción de **personalizar tus sonidos desde la sección "Organizar"**, para que la pantalla de mezclas se mantenga limpia, sin botones de eliminar que te estorben al presionar. 📱🎧
+                </p>
+                <p class="text-pink-600 font-semibold flex items-center gap-1">
+                    💛 Nos complace ser parte de tu crecimiento y acompañarte en cada presentación.
+                </p>
+                
+                <div class="bg-pink-50 border border-pink-100 rounded-2xl p-4 mt-3">
+                    <p class="font-bold text-pink-700 mb-1 flex items-center gap-1.5">
+                        <i class="fa-solid fa-gift"></i> Aviso importante:
+                    </p>
+                    <p class="text-xs text-pink-900 font-medium">
+                        Tu primera compra incluye una actualización GRATIS.
+                    </p>
+                    <p class="text-xs text-pink-800 mt-1">
+                        Y cuando haya nuevas funciones o mejoras disponibles, ¡te avisaremos para que siempre tengas la mejor experiencia con Kako! 🚀🎶
+                    </p>
+                </div>
+
+                <div class="pt-4 text-center border-t border-gray-100 mt-4">
+                    <p class="text-xs text-gray-400">Visita nuestra web oficial:</p>
+                    <a href="https://www.kakodj.com" target="_blank" class="text-base font-black text-transparent bg-clip-text bg-gradient-to-r from-kako-primary to-kako-purple hover:underline tracking-wider">
+                        www.kakodj.com
+                    </a>
+                </div>
+            </div>
+
+            <button onclick="closeBioModal()" class="w-full bg-gradient-to-r from-kako-primary to-pink-500 text-white font-bold py-3 rounded-2xl mt-4 btn-press shadow-md">
+                ¡Gracias Kako! 💖
+            </button>
+        </div>
+    </div>
+
+    <!-- VENTANA MODAL: AGREGAR NUEVO EFECTO -->
+    <div id="add-effect-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden opacity-0 transition-all duration-300">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-11/12 shadow-2xl transform scale-90 transition-transform duration-300">
+            <h3 class="text-xl font-extrabold text-gray-800 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-circle-plus text-kako-primary"></i> Agregar Efecto Sfx
+            </h3>
+            
+            <div class="flex flex-col gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1">Nombre del Efecto:</label>
+                    <input type="text" id="new-sfx-name" maxlength="12" placeholder="Ej: Mi Sonido Pro" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-kako-primary">
+                </div>
+                
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1">Elige un Emoticón:</label>
+                    <div class="grid grid-cols-6 gap-2 bg-gray-50 p-2 rounded-xl border border-gray-100 max-h-[85px] overflow-y-auto no-scrollbar">
+                        <button onclick="selectEmoji('🛸')" class="emoji-opt p-1 text-lg rounded-lg hover:bg-white active:scale-90 border border-transparent">🛸</button>
+                        <button onclick="selectEmoji('🔔')" class="emoji-opt p-1 text-lg rounded-lg hover:bg-white active:scale-90 border border-transparent">🔔</button>
+                        <button onclick="selectEmoji('💥')" class="emoji-opt p-1 text-lg rounded-lg hover:bg-white active:scale-90 border border-transparent">💥</button>
+                        <button onclick="selectEmoji('🤸')" class="emoji-opt p-1 text-lg rounded-lg hover:bg-white active:scale-90 border border-transparent">🤸</button>
+                        <button onclick="selectEmoji('🦖')" class="emoji-opt p-1 text-lg rounded-lg hover:bg-white active:scale-90 border border-transparent">🦖</button>
+                        <button onclick="selectEmoji('🦆')" class="emoji-opt p-1 text-lg rounded-lg hover:bg-white active:scale-90 border border-transparent">🦆</button>
+                        <button onclick="selectEmoji('🎈')" class="emoji-opt p-1 text-lg rounded-lg hover:bg-white active:scale-90 border border-transparent">🎈</button>
+                        <button onclick="selectEmoji('🐶')" class="emoji-opt p-1 text-lg rounded-lg hover:bg-white active:scale-90 border border-transparent">🐶</button>
+                        <button onclick="selectEmoji('⚡')" class="emoji-opt p-1 text-lg rounded-lg hover:bg-white active:scale-90 border border-transparent">⚡</button>
+                        <button onclick="selectEmoji('🦄')" class="emoji-opt p-1 text-lg rounded-lg hover:bg-white active:scale-90 border border-transparent">🦄</button>
+                        <button onclick="selectEmoji('🥁')" class="emoji-opt p-1 text-lg rounded-lg hover:bg-white active:scale-90 border border-transparent">🥁</button>
+                        <button onclick="selectEmoji('🚀')" class="emoji-opt p-1 text-lg rounded-lg hover:bg-white active:scale-90 border border-transparent">🚀</button>
+                    </div>
+                    <input type="hidden" id="new-sfx-emoji" value="🛸">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-gray-400 mb-1">Origen del Sonido:</label>
+                    <select id="sfx-source-type" onchange="toggleSfxSourceFields()" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-kako-primary mb-2">
+                        <option value="synth">Sintetizador Integrado</option>
+                        <option value="upload">Sube tu propio archivo de audio 🎵</option>
+                    </select>
+
+                    <div id="sfx-synth-selection">
+                        <label class="block text-xs font-bold text-gray-400 mb-1">Tipo de Sonido:</label>
+                        <select id="new-sfx-sound" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-kako-primary">
+                            <option value="laser">🔫 Láser Espacial (Biuu)</option>
+                            <option value="moneda">🪙 Moneda Arcade (8-bits)</option>
+                            <option value="boing">🤸 Salto de Goma (Boing)</option>
+                            <option value="campana">🔔 Ding-Dong Metálico</option>
+                            <option value="pato">🦆 Cuac Quack Divertido</option>
+                            <option value="explosion">💥 Explosión / Bomba</option>
+                        </select>
+                    </div>
+
+                    <div id="sfx-file-upload-selection" class="hidden">
+                        <label class="block text-xs font-bold text-gray-400 mb-1">Archivo de Audio (MP3, WAV, etc.):</label>
+                        <input type="file" id="new-sfx-file" accept="audio/*" class="w-full text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-pink-50 file:text-pink-700 hover:file:bg-pink-100">
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2.5 mt-5">
+                <button onclick="closeAddEffectModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-600 font-bold text-sm btn-press">
+                    Cancelar
+                </button>
+                <button onclick="saveNewEffect()" class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-kako-primary to-pink-500 text-white font-bold text-sm btn-press shadow-md">
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VENTANA MODAL: EDITAR / CONFIGURAR CONSOLA (Con nueva pestaña "EFECTOS") -->
+    <div id="config-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden opacity-0 transition-all duration-300">
+        <div class="bg-white rounded-3xl p-6 max-w-md w-11/12 shadow-2xl transform scale-90 transition-transform duration-300 max-h-[85vh] flex flex-col">
+            <h3 class="text-xl font-extrabold text-gray-800 mb-3 flex items-center justify-between">
+                <span><i class="fa-solid fa-sliders text-kako-secondary"></i> Personalizar Kako</span>
+                <button onclick="closeConfigModal()" class="text-gray-400 hover:text-red-500 text-lg"><i class="fa-solid fa-xmark"></i></button>
+            </h3>
+
+            <!-- Menú interno de pestañas mejorado -->
+            <div class="flex border-b border-gray-100 mb-4 text-[11px] font-bold">
+                <button onclick="switchConfigTab('cats')" id="tab-btn-cats" class="flex-1 pb-2 border-b-2 border-kako-primary text-kako-primary text-center tracking-tight">CATEGORÍAS</button>
+                <button onclick="switchConfigTab('songs')" id="tab-btn-songs" class="flex-1 pb-2 border-b-2 border-transparent text-gray-400 text-center tracking-tight">NUEVA MÚSICA</button>
+                <button onclick="switchConfigTab('sfx')" id="tab-btn-sfx" class="flex-1 pb-2 border-b-2 border-transparent text-gray-400 text-center tracking-tight">EFECTOS (SFX)</button>
+            </div>
+
+            <!-- CONTENIDO DE PESTAÑA: CATEGORÍAS -->
+            <div id="config-tab-cats" class="flex-1 overflow-y-auto no-scrollbar flex flex-col gap-4">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Añadir Categoría:</label>
+                    <div class="flex gap-2">
+                        <input type="text" id="new-cat-name" placeholder="Ej: PREMIACIÓN" class="flex-1 bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-kako-primary">
+                        <button onclick="addNewCategory()" class="bg-kako-secondary hover:bg-blue-600 text-white px-4 rounded-xl font-bold text-sm btn-press shadow-sm">
+                            Crear
+                        </button>
+                    </div>
+                </div>
+
+                <div>
+                    <span class="block text-xs font-bold text-gray-400 mb-2">Categorías Activas (Edita o Elimina):</span>
+                    <div id="config-cats-list" class="flex flex-col gap-2">
+                        <!-- Se llena dinámicamente -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- CONTENIDO DE PESTAÑA: AGREGAR CANCIONES -->
+            <div id="config-tab-songs" class="hidden flex-1 overflow-y-auto no-scrollbar flex flex-col gap-3">
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Nombre de la Canción:</label>
+                    <input type="text" id="new-song-title" placeholder="Ej: La Conga Loca" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-kako-primary">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Artista / Referencia:</label>
+                    <input type="text" id="new-song-artist" placeholder="Ej: Remix Dj" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-kako-primary">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Asignar a Categoría:</label>
+                    <select id="new-song-category" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-kako-primary">
+                        <!-- Llenado dinámico de opciones de categorías -->
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Origen del Audio:</label>
+                    <select id="song-source-type" onchange="toggleSongSourceFields()" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-kako-primary mb-2">
+                        <option value="synth">Sintetizador Integrado</option>
+                        <option value="upload">Sube tu archivo de música real (MP3/WAV/etc.) 🎵</option>
+                    </select>
+
+                    <div id="song-synth-selection">
+                        <label class="block text-xs font-bold text-gray-400 mb-1">Estilo de Melodía:</label>
+                        <select id="new-song-style" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-kako-primary">
+                            <option value="juegos">🎮 Rítmico y Rápido (Oscilador Diente de Sierra)</option>
+                            <option value="baile">💃 Electrónico Súper Fiesta (Onda Cuadrada)</option>
+                            <option value="fondos">✨ Melodioso y Suave (Onda Triangular)</option>
+                        </select>
+                    </div>
+
+                    <div id="song-file-upload-selection" class="hidden">
+                        <label class="block text-xs font-bold text-gray-400 mb-1">Cargar Archivo MP3 de Música:</label>
+                        <input type="file" id="new-song-file" accept="audio/*" class="w-full text-xs text-gray-500 file:mr-2 file:py-1 file:px-2 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-pink-50 file:text-pink-700 hover:file:bg-pink-100">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-gray-500 mb-1">Duración ficticia:</label>
+                    <input type="text" id="new-song-duration" placeholder="Ej: 3:00" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-kako-primary">
+                </div>
+                <button onclick="addNewSong()" class="w-full bg-kako-primary hover:bg-pink-600 text-white py-2.5 rounded-xl font-bold text-sm btn-press shadow-md mt-2">
+                    <i class="fa-solid fa-plus-circle"></i> Agregar a mi Consola
+                </button>
+            </div>
+
+            <!-- CONTENIDO DE PESTAÑA: PERSONALIZAR EFECTOS (SFX) -->
+            <div id="config-tab-sfx" class="hidden flex-1 overflow-y-auto no-scrollbar flex flex-col gap-4">
+                <div>
+                    <span class="block text-xs font-bold text-gray-400 mb-2">Personalizar Efectos Especiales (Edita o Elimina):</span>
+                    <div id="config-sfx-list" class="flex flex-col gap-2">
+                        <!-- Se llena dinámicamente con JS -->
+                    </div>
+                </div>
+            </div>
+            
+            <div class="pt-4 border-t border-gray-100 mt-4 text-center">
+                <button onclick="closeConfigModal()" class="w-full bg-gray-100 hover:bg-gray-200 text-gray-600 py-2.5 rounded-xl font-bold text-xs btn-press">
+                    Listo, Volver a la Consola
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VENTANA MODAL PARA EDITAR NOMBRE / ELEMENTO (Universal) -->
+    <div id="rename-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden opacity-0 transition-all duration-300">
+        <div class="bg-white rounded-3xl p-6 max-w-sm w-11/12 shadow-2xl transform scale-90 transition-transform duration-300">
+            <h3 class="text-lg font-extrabold text-gray-800 mb-3 flex items-center gap-2">
+                <i class="fa-solid fa-pen text-kako-secondary"></i> <span id="rename-modal-title">Renombrar Elemento</span>
+            </h3>
+            <input type="text" id="rename-input" class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-kako-primary mb-4">
+            <div class="flex gap-2.5">
+                <button onclick="closeRenameModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-600 font-bold text-sm btn-press">
+                    Cancelar
+                </button>
+                <button id="btn-save-rename" class="flex-1 py-2.5 rounded-xl bg-kako-secondary text-white font-bold text-sm btn-press shadow-md">
+                    Guardar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- VENTANA MODAL DE ADVERTENCIA / CONFIRMACIÓN PERSONALIZADA -->
+    <div id="confirm-modal" class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center hidden opacity-0 transition-all duration-300">
+        <div class="bg-white rounded-3xl p-6 max-w-xs w-10/12 text-center shadow-2xl transform scale-90 transition-transform duration-300">
+            <div class="w-14 h-14 bg-red-100 text-red-500 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i class="fa-solid fa-trash-can text-2xl"></i>
+            </div>
+            <h3 class="text-lg font-extrabold text-gray-800 mb-1">¿Eliminar elemento?</h3>
+            <p class="text-xs text-gray-500 mb-5 leading-relaxed">
+                Estás a punto de eliminar <span id="delete-item-name" class="font-bold text-red-500"></span>. Esta acción no se puede deshacer.
+            </p>
+            <div class="flex gap-2.5">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl bg-gray-100 text-gray-600 font-bold text-sm btn-press">
+                    Cancelar
+                </button>
+                <button id="btn-confirm-delete" class="flex-1 py-2.5 rounded-xl bg-red-500 text-white font-bold text-sm btn-press shadow-md">
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // --- BASE DE DATOS INICIALES ---
+        const initialCategories = ['INICIO', 'PRESENTACION', 'BAILES', 'JUEGOS', 'CONCURSOS', 'FINAL', 'DESCANSO'];
+        const initialSongs = [
+            { id: 'song_1', title: "Fanfarria de Entrada", artist: "DJ Kako Remix", category: "INICIO", style: "juegos", color: "from-blue-400 to-cyan-400", duration: "1:30" },
+            { id: 'song_2', title: "Presentación Cósmica", artist: "Efecto Estelar", category: "PRESENTACION", style: "fondos", color: "from-emerald-400 to-teal-400", duration: "2:05" },
+            { id: 'song_3', title: "Chuchuwa Súper Dance", artist: "Como DJ Kako", category: "BAILES", style: "baile", color: "from-pink-400 to-red-400", duration: "3:10" },
+            { id: 'song_4', title: "Baby Shark Techno", artist: "Fiebre Marina", category: "BAILES", style: "baile", color: "from-pink-400 to-rose-400", duration: "2:45" },
+            { id: 'song_5', title: "Estatua - Congelados", artist: "Efectos Dj", category: "JUEGOS", style: "juegos", color: "from-amber-400 to-orange-400", duration: "3:00" },
+            { id: 'song_6', title: "Sillas de Locura", artist: "La Ronda Feliz", category: "JUEGOS", style: "juegos", color: "from-amber-400 to-orange-400", duration: "1:50" },
+            { id: 'song_7', title: "Tensión del Ganador", artist: "Dj Suspenso", category: "CONCURSOS", style: "juegos", color: "from-purple-400 to-fuchsia-400", duration: "2:20" },
+            { id: 'song_8', title: "Despedida Brillante", artist: "Todos Cantan", category: "FINAL", style: "fondos", color: "from-rose-400 to-pink-500", duration: "3:25" },
+            { id: 'song_9', title: "Ambiente de Globos", artist: "Kako Chill", category: "DESCANSO", style: "fondos", color: "from-indigo-400 to-sky-400", duration: "5:00" }
+        ];
+
+        const defaultEffects = [
+            { id: 'risa', label: 'Risas', icon: '😆', sound: 'risa', deletable: true },
+            { id: 'aplausos', label: 'Aplausos', icon: '👏', sound: 'aplausos', deletable: true },
+            { id: 'wow', label: 'Wow!', icon: '😮', sound: 'wow', deletable: true },
+            { id: 'suspenso', label: 'Suspenso', icon: '👀', sound: 'suspenso', deletable: true },
+            { id: 'bocina', label: 'Bocina', icon: '📯', sound: 'bocina', deletable: true },
+            { id: 'fiesta', label: 'Fiesta', icon: '🎉', sound: 'fiesta', deletable: true }
+        ];
+
+        // --- DECLARACIÓN DE VARIABLES DE ESTADO ---
+        let categories = [];
+        let songs = [];
+        let effects = [];
+
+        let currentSongId = null;
+        let isPlaying = false;
+        let isLooping = false;
+        let isMuted = false;
+        let musicVolume = 0.7;
+        let sfxVolume = 1.0;
+        let rotationDegree = 0;
+        let rotationInterval;
+        let currentDeleteId = null;
+        let currentDeleteType = null; 
+        let renameTargetType = null; // 'category' | 'sfx'
+        let renameTargetId = null; 
+
+        // --- DOM ELEMENTS ---
+        const currentSongTitleEl = document.getElementById('current-song-title');
+        const currentSongArtistEl = document.getElementById('current-song-artist');
+        const playIcon = document.getElementById('play-icon');
+        const btnPlayMusic = document.getElementById('btn-play-music');
+        const btnLoop = document.getElementById('btn-loop');
+        const btnMute = document.getElementById('btn-mute-music');
+        const musicDisc = document.getElementById('music-disc');
+        const audioVisualizer = document.getElementById('audio-visualizer');
+        const volMusicInput = document.getElementById('vol-music');
+        const volSfxInput = document.getElementById('vol-sfx');
+        const musicPlayerPanel = document.getElementById('music-player-panel');
+
+        // --- SISTEMA DE AUDIO (Sintetizador Web Audio API) ---
+        let audioCtx;
+        let musicGainNode;
+        let sfxGainNode;
+        let activeOscillators = []; 
+        let activeCustomSource = null; 
+
+        function initAudioContext() {
+            if (!audioCtx) {
+                audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                musicGainNode = audioCtx.createGain();
+                sfxGainNode = audioCtx.createGain();
+                musicGainNode.gain.value = musicVolume;
+                sfxGainNode.gain.value = sfxVolume;
+                musicGainNode.connect(audioCtx.destination);
+                sfxGainNode.connect(audioCtx.destination);
+            }
+        }
+
+        // --- SISTEMA INDEXEDDB PARA ALMACENAR AUDIOS REALES ---
+        let db;
+        const request = indexedDB.open("KakoDJ_Database", 1);
+        
+        request.onupgradeneeded = function(e) {
+            db = e.target.result;
+            if (!db.objectStoreNames.contains("audioStore")) {
+                db.createObjectStore("audioStore");
+            }
+        };
+
+        request.onsuccess = function(e) {
+            db = e.target.result;
+        };
+
+        request.onerror = function(e) {
+            console.error("Error inicializando IndexedDB:", e);
+        };
+
+        function saveAudioToDB(id, blob) {
+            return new Promise((resolve, reject) => {
+                if (!db) { reject("DB no inicializada"); return; }
+                const transaction = db.transaction(["audioStore"], "readwrite");
+                const store = transaction.objectStore("audioStore");
+                const request = store.put(blob, id);
+                request.onsuccess = () => resolve();
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function getAudioFromDB(id) {
+            return new Promise((resolve, reject) => {
+                if (!db) { reject("DB no inicializada"); return; }
+                const transaction = db.transaction(["audioStore"], "readonly");
+                const store = transaction.objectStore("audioStore");
+                const request = store.get(id);
+                request.onsuccess = (e) => resolve(e.target.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function deleteAudioFromDB(id) {
+            return new Promise((resolve) => {
+                if (!db) return resolve();
+                const transaction = db.transaction(["audioStore"], "readwrite");
+                const store = transaction.objectStore("audioStore");
+                const request = store.delete(id);
+                request.onsuccess = () => resolve();
+                request.onerror = () => resolve();
+            });
+        }
+
+        // --- PERSISTENCIA (LOCAL STORAGE) ---
+        function loadConsoleData() {
+            const storedCats = localStorage.getItem('kako_cats');
+            if (storedCats) {
+                categories = JSON.parse(storedCats);
+            } else {
+                categories = [...initialCategories];
+            }
+
+            const storedSongs = localStorage.getItem('kako_songs');
+            if (storedSongs) {
+                songs = JSON.parse(storedSongs);
+            } else {
+                songs = [...initialSongs];
+            }
+
+            const storedSfx = localStorage.getItem('kako_sfx');
+            if (storedSfx) {
+                effects = JSON.parse(storedSfx);
+            } else {
+                effects = [...defaultEffects];
+            }
+
+            renderSfxGrid();
+            renderCategoryTabs();
+            renderDynamicSections();
+        }
+
+        function saveConsoleData() {
+            localStorage.setItem('kako_cats', JSON.stringify(categories));
+            localStorage.setItem('kako_songs', JSON.stringify(songs));
+            localStorage.setItem('kako_sfx', JSON.stringify(effects));
+        }
+
+        function resetSfxToDefault() {
+            effects.forEach(sfx => {
+                if (sfx.sound.startsWith('custom_file_')) {
+                    deleteAudioFromDB(sfx.sound);
+                }
+            });
+            effects = [...defaultEffects];
+            saveConsoleData();
+            renderSfxGrid();
+            renderConfigEffects();
+            alertCustom("Efectos restaurados a valores originales", "info");
+        }
+
+        // --- RENDERIZAR GRID DE EFECTOS (¡Pantalla Principal Limpia!) ---
+        function renderSfxGrid() {
+            const grid = document.getElementById('sfx-grid');
+            grid.innerHTML = '';
+
+            effects.forEach(sfx => {
+                const btn = document.createElement('div');
+                btn.className = "relative flex flex-col h-[68px]";
+                
+                // Sin la "X" flotante de eliminación para evitar borrados accidentales
+                btn.innerHTML = `
+                    <button onclick="playSfx('${sfx.sound}', this)" class="w-full flex-1 flex flex-col items-center justify-center rounded-2xl bg-amber-50 border-2 border-amber-100 text-amber-700 btn-press relative overflow-hidden">
+                        <span class="text-lg sm:text-xl mb-0.5">${sfx.icon}</span>
+                        <span class="text-[9px] font-bold tracking-tight truncate w-11/12 text-center">${sfx.label}</span>
+                    </button>
+                `;
+                grid.appendChild(btn);
+            });
+
+            // Botón "+" para agregar efecto personalizado
+            const addBtn = document.createElement('button');
+            addBtn.onclick = openAddEffectModal;
+            addBtn.className = "flex flex-col h-[68px] items-center justify-center rounded-2xl border-2 border-dashed border-amber-200 hover:border-kako-primary text-amber-400 hover:text-kako-primary bg-white/40 btn-press";
+            addBtn.innerHTML = `
+                <i class="fa-solid fa-circle-plus text-lg mb-0.5"></i>
+                <span class="text-[9px] font-bold">Crear SFX</span>
+            `;
+            grid.appendChild(addBtn);
+        }
+
+        // --- RENDERIZAR CATEGORÍAS EN LA BARRA DE TABS ---
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs-container');
+            container.innerHTML = '';
+
+            categories.forEach((cat, idx) => {
+                const btn = document.createElement('button');
+                const colors = ['bg-kako-primary', 'bg-kako-secondary', 'bg-kako-purple', 'bg-kako-success', 'bg-kako-accent', 'bg-kako-cyan', 'bg-indigo-500'];
+                const selectedBg = colors[idx % colors.length];
+
+                btn.className = `category-btn px-4 py-2 rounded-full font-bold text-xs sm:text-sm shadow-sm border border-gray-100 btn-press whitespace-nowrap transition-all flex items-center gap-1.5 ${idx === 0 ? selectedBg + ' text-white active' : 'bg-white text-gray-600'}`;
+                btn.onclick = (e) => scrollToCategorySection(cat, btn, selectedBg);
+                btn.innerHTML = `<i class="fa-solid fa-folder-open text-[10px]"></i> ${cat}`;
+                container.appendChild(btn);
+            });
+        }
+
+        // --- RENDERIZAR SECCIONES DINÁMICAS (LISTA DE CANCIONES POR CATEGORÍA) ---
+        function renderDynamicSections() {
+            const container = document.getElementById('dynamic-sections-container');
+            container.innerHTML = '';
+
+            categories.forEach((cat, idx) => {
+                const filteredSongs = songs.filter(s => s.category === cat);
+                
+                const sectionDiv = document.createElement('div');
+                sectionDiv.id = `section-dynamic-${cat.replace(/\s+/g, '-')}`;
+                sectionDiv.className = "category-section border-b border-dashed border-gray-100 pb-4 last:border-0";
+
+                const colors = ['text-pink-600 bg-pink-50', 'text-blue-600 bg-blue-50', 'text-purple-600 bg-purple-50', 'text-emerald-600 bg-emerald-50', 'text-amber-600 bg-amber-50', 'text-cyan-600 bg-cyan-50', 'text-indigo-600 bg-indigo-50'];
+                const headerColor = colors[idx % colors.length];
+
+                sectionDiv.innerHTML = `
+                    <div class="sticky top-0 bg-white/95 backdrop-blur-md py-1.5 px-3 rounded-xl flex items-center justify-between mb-3 border border-gray-100 shadow-sm z-10">
+                        <span class="font-bold text-xs tracking-wider uppercase flex items-center gap-1.5 ${headerColor.split(' ')[0]}">
+                            <i class="fa-solid fa-circle-play text-[10px]"></i> ${cat}
+                        </span>
+                        <span class="text-[10px] ${headerColor} font-bold px-2 py-0.5 rounded-full">
+                            ${filteredSongs.length} Pistas
+                        </span>
+                    </div>
+                    <div id="list-container-${cat.replace(/\s+/g, '-')}" class="flex flex-col gap-2">
+                        <!-- Las canciones se inyectan a continuación -->
+                    </div>
+                `;
+
+                container.appendChild(sectionDiv);
+                const listContainer = document.getElementById(`list-container-${cat.replace(/\s+/g, '-')}`);
+
+                if (filteredSongs.length === 0) {
+                    listContainer.innerHTML = `
+                        <div class="text-center py-4 border border-dashed border-gray-100 rounded-2xl bg-gray-50/50">
+                            <p class="text-xs text-gray-400 font-medium">No hay canciones en esta categoría.</p>
+                            <button onclick="openConfigModal('songs')" class="text-[10px] text-kako-primary font-bold hover:underline mt-1">
+                                <i class="fa-solid fa-plus-circle"></i> Agregar primera canción
+                            </button>
+                        </div>
+                    `;
+                } else {
+                    filteredSongs.forEach(song => {
+                        const isActive = song.id === currentSongId;
+                        const songDiv = document.createElement('div');
+                        songDiv.className = `song-item flex items-center justify-between p-2.5 rounded-2xl cursor-pointer transition-all relative group ${isActive ? 'active shadow-inner' : 'hover:bg-gray-50 bg-white border border-gray-100/50'}`;
+                        songDiv.onclick = () => selectSong(song.id);
+
+                        songDiv.innerHTML = `
+                            <div class="flex items-center gap-2.5 overflow-hidden">
+                                <div class="w-9 h-9 rounded-xl bg-gradient-to-br ${song.color || 'from-gray-400 to-gray-500'} flex items-center justify-center text-white shadow-sm shrink-0">
+                                    ${isActive && isPlaying ? '<div class="w-2.5 h-2.5 bg-white rounded-full animate-ping"></div>' : '<i class="fa-solid fa-music text-xs"></i>'}
+                                </div>
+                                <div class="overflow-hidden">
+                                    <h4 class="font-semibold text-xs sm:text-sm text-gray-800 leading-tight ${isActive ? 'text-kako-primary' : ''} truncate">${song.title}</h4>
+                                    <p class="text-[9px] text-gray-400 truncate">${song.artist}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <div class="text-[10px] font-medium text-gray-500 bg-gray-100 px-2 py-0.5 rounded-lg shrink-0">
+                                    ${song.duration}
+                                </div>
+                                <button onclick="event.stopPropagation(); askDeleteElement('song', '${song.id}')" class="w-6 h-6 rounded-lg hover:bg-red-50 text-gray-300 hover:text-red-500 flex items-center justify-center transition-all opacity-0 group-hover:opacity-100">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
+                        `;
+                        listContainer.appendChild(songDiv);
+                    });
+                }
+            });
+        }
+
+        // --- NAVEGACIÓN Y DESPLAZAMIENTO ---
+        function scrollToCategorySection(categoryName, tabElement, colorClass) {
+            const section = document.getElementById(`section-dynamic-${categoryName.replace(/\s+/g, '-')}`);
+            if (section) {
+                section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.className = 'category-btn px-4 py-2 rounded-full bg-white text-gray-600 font-bold text-xs sm:text-sm shadow-sm border border-gray-100 btn-press whitespace-nowrap transition-all flex items-center gap-1.5';
+            });
+
+            tabElement.className = `category-btn active px-4 py-2 rounded-full ${colorClass} text-white font-bold text-xs sm:text-sm shadow-md btn-press whitespace-nowrap transition-all flex items-center gap-1.5`;
+        }
+
+        // --- GESTIÓN DE CONFIGURACIÓN MODAL ---
+        function openConfigModal(activeTab = 'cats') {
+            initAudioContext();
+            const modal = document.getElementById('config-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+                modal.querySelector('.transform').classList.remove('scale-90');
+                modal.querySelector('.transform').classList.add('scale-100');
+            }, 10);
+
+            switchConfigTab(activeTab);
+            renderConfigCategories();
+        }
+
+        function closeConfigModal() {
+            const modal = document.getElementById('config-modal');
+            modal.classList.remove('opacity-100');
+            modal.querySelector('.transform').classList.remove('scale-100');
+            modal.querySelector('.transform').classList.add('scale-90');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+            
+            // Refrescar paneles principales
+            renderCategoryTabs();
+            renderDynamicSections();
+            renderSfxGrid();
+        }
+
+        function switchConfigTab(tab) {
+            const btnCats = document.getElementById('tab-btn-cats');
+            const btnSongs = document.getElementById('tab-btn-songs');
+            const btnSfx = document.getElementById('tab-btn-sfx');
+            
+            const tabCats = document.getElementById('config-tab-cats');
+            const tabSongs = document.getElementById('config-tab-songs');
+            const tabSfx = document.getElementById('config-tab-sfx');
+
+            btnCats.className = 'flex-1 pb-2 border-b-2 border-transparent text-gray-400 text-center tracking-tight';
+            btnSongs.className = 'flex-1 pb-2 border-b-2 border-transparent text-gray-400 text-center tracking-tight';
+            btnSfx.className = 'flex-1 pb-2 border-b-2 border-transparent text-gray-400 text-center tracking-tight';
+
+            tabCats.classList.add('hidden');
+            tabSongs.classList.add('hidden');
+            tabSfx.classList.add('hidden');
+
+            if (tab === 'cats') {
+                btnCats.className = 'flex-1 pb-2 border-b-2 border-kako-primary text-kako-primary text-center tracking-tight';
+                tabCats.classList.remove('hidden');
+            } else if (tab === 'songs') {
+                btnSongs.className = 'flex-1 pb-2 border-b-2 border-kako-primary text-kako-primary text-center tracking-tight';
+                tabSongs.classList.remove('hidden');
+                
+                // Llenar selector de categorías para canciones
+                const selectCat = document.getElementById('new-song-category');
+                selectCat.innerHTML = '';
+                categories.forEach(cat => {
+                    const opt = document.createElement('option');
+                    opt.value = cat;
+                    opt.innerText = cat;
+                    selectCat.appendChild(opt);
+                });
+            } else if (tab === 'sfx') {
+                btnSfx.className = 'flex-1 pb-2 border-b-2 border-kako-primary text-kako-primary text-center tracking-tight';
+                tabSfx.classList.remove('hidden');
+                renderConfigEffects();
+            }
+        }
+
+        // --- MOSTRAR LISTADO DE CATEGORÍAS EN CONFIGURACIÓN ---
+        function renderConfigCategories() {
+            const list = document.getElementById('config-cats-list');
+            list.innerHTML = '';
+
+            categories.forEach(cat => {
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between p-2.5 rounded-xl bg-gray-50 border border-gray-100";
+                item.innerHTML = `
+                    <span class="text-xs font-bold text-gray-700">${cat}</span>
+                    <div class="flex items-center gap-1.5">
+                        <button onclick="openRenameModal('category', '${cat}')" class="w-7 h-7 rounded-lg bg-pink-100 hover:bg-pink-200 text-pink-600 flex items-center justify-center transition-all btn-press" title="Cambiar nombre">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                        <button onclick="askDeleteElement('category', '${cat}')" class="w-7 h-7 rounded-lg bg-red-100 hover:bg-red-200 text-red-600 flex items-center justify-center transition-all btn-press" title="Eliminar">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // --- MOSTRAR LISTADO DE EFECTOS EN CONFIGURACIÓN (Pestaña Efectos) ---
+        function renderConfigEffects() {
+            const list = document.getElementById('config-sfx-list');
+            list.innerHTML = '';
+
+            effects.forEach(sfx => {
+                const item = document.createElement('div');
+                item.className = "flex items-center justify-between p-2.5 rounded-xl bg-gray-50 border border-gray-100";
+                item.innerHTML = `
+                    <div class="flex items-center gap-2">
+                        <span class="text-xl shrink-0">${sfx.icon}</span>
+                        <div class="overflow-hidden">
+                            <span class="text-xs font-bold text-gray-700 block truncate">${sfx.label}</span>
+                            <span class="text-[9px] text-gray-400 block">${sfx.sound.startsWith('custom_file_') ? '📁 Audio subido' : '⚡ Sintetizador'}</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="openRenameModal('sfx', '${sfx.id}')" class="w-7 h-7 rounded-lg bg-pink-100 hover:bg-pink-200 text-pink-600 flex items-center justify-center transition-all btn-press" title="Cambiar nombre">
+                            <i class="fa-solid fa-pen text-xs"></i>
+                        </button>
+                        ${sfx.deletable !== false ? `
+                            <button onclick="askDeleteElement('sfx', '${sfx.id}')" class="w-7 h-7 rounded-lg bg-red-100 hover:bg-red-200 text-red-600 flex items-center justify-center transition-all btn-press" title="Eliminar de mi consola">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
+                        ` : `
+                            <span class="text-[9px] bg-gray-200/60 text-gray-400 font-bold px-2 py-0.5 rounded-full">Fijo</span>
+                        `}
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // --- GESTIÓN PARA CAMBIAR NOMBRE (Universal) ---
+        function openRenameModal(type, targetId) {
+            renameTargetType = type;
+            renameTargetId = targetId;
+
+            const titleEl = document.getElementById('rename-modal-title');
+            const inputEl = document.getElementById('rename-input');
+
+            if (type === 'category') {
+                titleEl.innerText = "Renombrar Categoría";
+                inputEl.value = targetId;
+            } else if (type === 'sfx') {
+                titleEl.innerText = "Renombrar Efecto Sfx";
+                const sfx = effects.find(x => x.id === targetId);
+                inputEl.value = sfx ? sfx.label : "";
+            }
+
+            const modal = document.getElementById('rename-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+                modal.querySelector('.transform').classList.remove('scale-90');
+                modal.querySelector('.transform').classList.add('scale-100');
+            }, 10);
+
+            document.getElementById('btn-save-rename').onclick = saveRename;
+        }
+
+        function closeRenameModal() {
+            const modal = document.getElementById('rename-modal');
+            modal.classList.remove('opacity-100');
+            modal.querySelector('.transform').classList.remove('scale-100');
+            modal.querySelector('.transform').classList.add('scale-90');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+            renameTargetType = null;
+            renameTargetId = null;
+        }
+
+        function saveRename() {
+            const inputVal = document.getElementById('rename-input').value.trim();
+            if (!inputVal) return;
+
+            if (renameTargetType === 'category') {
+                const upperVal = inputVal.toUpperCase();
+                if (categories.includes(upperVal) && upperVal !== renameTargetId) {
+                    alertCustom("Ese nombre de categoría ya existe.");
+                    return;
+                }
+
+                // Cambiar la categoría en el array de categorías
+                const index = categories.indexOf(renameTargetId);
+                if (index !== -1) {
+                    categories[index] = upperVal;
+                }
+
+                // Cambiar la categoría de las canciones asociadas
+                songs.forEach(song => {
+                    if (song.category === renameTargetId) {
+                        song.category = upperVal;
+                    }
+                });
+
+                alertCustom("Categoría renombrada correctamente", "success");
+            } else if (renameTargetType === 'sfx') {
+                const sfx = effects.find(x => x.id === renameTargetId);
+                if (sfx) {
+                    sfx.label = inputVal;
+                    alertCustom("Efecto renombrado correctamente", "success");
+                }
+            }
+
+            saveConsoleData();
+            closeRenameModal();
+            renderConfigCategories();
+            renderConfigEffects();
+            renderSfxGrid();
+            renderCategoryTabs();
+            renderDynamicSections();
+        }
+
+        // --- AGREGAR NUEVA CATEGORÍA ---
+        function addNewCategory() {
+            const input = document.getElementById('new-cat-name');
+            const name = input.value.trim().toUpperCase();
+
+            if (!name) return;
+            if (categories.includes(name)) {
+                alertCustom("Esa categoría ya existe.");
+                return;
+            }
+
+            categories.push(name);
+            saveConsoleData();
+            input.value = '';
+            renderConfigCategories();
+            alertCustom("Categoría creada con éxito", "success");
+        }
+
+        // --- CONTROL DE VISIBILIDAD DE FORMULARIOS PARA ARCHIVOS ---
+        function toggleSfxSourceFields() {
+            const select = document.getElementById('sfx-source-type').value;
+            const synthSec = document.getElementById('sfx-synth-selection');
+            const uploadSec = document.getElementById('sfx-file-upload-selection');
+
+            if (select === 'synth') {
+                synthSec.classList.remove('hidden');
+                uploadSec.classList.add('hidden');
+            } else {
+                synthSec.classList.add('hidden');
+                uploadSec.classList.remove('hidden');
+            }
+        }
+
+        function toggleSongSourceFields() {
+            const select = document.getElementById('song-source-type').value;
+            const synthSec = document.getElementById('song-synth-selection');
+            const uploadSec = document.getElementById('song-file-upload-selection');
+
+            if (select === 'synth') {
+                synthSec.classList.remove('hidden');
+                uploadSec.classList.add('hidden');
+            } else {
+                synthSec.classList.add('hidden');
+                uploadSec.classList.remove('hidden');
+            }
+        }
+
+        // --- AGREGAR NUEVA CANCIÓN ---
+        async function addNewSong() {
+            const title = document.getElementById('new-song-title').value.trim();
+            const artist = document.getElementById('new-song-artist').value.trim() || 'DJ Kako Kids';
+            const category = document.getElementById('new-song-category').value;
+            const duration = document.getElementById('new-song-duration').value.trim() || '2:30';
+            const sourceType = document.getElementById('song-source-type').value;
+
+            if (!title) {
+                alertCustom("La canción debe tener un título.");
+                return;
+            }
+
+            const gradients = [
+                'from-pink-400 to-red-400',
+                'from-blue-400 to-cyan-400',
+                'from-purple-400 to-indigo-400',
+                'from-emerald-400 to-teal-400',
+                'from-amber-400 to-orange-400',
+                'from-rose-400 to-pink-500'
+            ];
+            const randomColor = gradients[Math.floor(Math.random() * gradients.length)];
+
+            let songStyle = 'juegos';
+            let audioStoreId = null;
+
+            if (sourceType === 'upload') {
+                const fileInput = document.getElementById('new-song-file');
+                const file = fileInput.files[0];
+                if (!file) {
+                    alertCustom("Por favor selecciona un archivo de audio.");
+                    return;
+                }
+                audioStoreId = 'custom_file_song_' + Date.now();
+                try {
+                    await saveAudioToDB(audioStoreId, file);
+                    songStyle = 'uploaded_file'; 
+                } catch(err) {
+                    alertCustom("Error guardando el archivo de música.");
+                    return;
+                }
+            } else {
+                songStyle = document.getElementById('new-song-style').value;
+            }
+
+            songs.push({
+                id: 'song_' + Date.now(),
+                title: title,
+                artist: artist,
+                category: category,
+                style: songStyle,
+                color: randomColor,
+                duration: duration,
+                audioId: audioStoreId
+            });
+
+            saveConsoleData();
+            
+            // Limpiar formulario y notificar
+            document.getElementById('new-song-title').value = '';
+            document.getElementById('new-song-artist').value = '';
+            document.getElementById('new-song-duration').value = '';
+            document.getElementById('new-song-file').value = '';
+            
+            closeConfigModal();
+            alertCustom("¡Canción añadida con éxito!", "success");
+        }
+
+        // --- MANEJO DE SELECCIÓN Y REPRODUCTOR ---
+        function selectSong(id) {
+            initAudioContext();
+            if (audioCtx.state === 'suspended') {
+                audioCtx.resume();
+            }
+
+            const song = songs.find(s => s.id === id);
+            if (!song) return;
+
+            currentSongId = id;
+            currentSongTitleEl.innerText = song.title;
+            currentSongArtistEl.innerText = song.artist;
+            
+            musicDisc.className = `w-12 h-12 rounded-full bg-gradient-to-br ${song.color || 'from-gray-400 to-gray-500'} flex items-center justify-center text-white shadow-md transition-transform duration-200`;
+
+            showMusicPlayer();
+            renderDynamicSections(); 
+            
+            if (!isPlaying) {
+                togglePlayMusic(); 
+            } else {
+                stopSyntheticMusic();
+                playSyntheticMusic();
+            }
+        }
+
+        function showMusicPlayer() {
+            musicPlayerPanel.classList.remove('hidden');
+            setTimeout(() => {
+                musicPlayerPanel.classList.remove('translate-y-full', 'opacity-0', 'max-h-0', 'pointer-events-none');
+                musicPlayerPanel.classList.add('translate-y-0', 'opacity-100', 'max-h-[500px]');
+            }, 10);
+        }
+
+        function hideMusicPlayer() {
+            musicPlayerPanel.classList.add('translate-y-full', 'opacity-0', 'max-h-0', 'pointer-events-none');
+            musicPlayerPanel.classList.remove('translate-y-0', 'opacity-100', 'max-h-[500px]');
+            setTimeout(() => {
+                musicPlayerPanel.classList.add('hidden');
+            }, 400);
+        }
+
+        function togglePlayMusic() {
+            if(!currentSongId) return;
+            initAudioContext();
+
+            isPlaying = !isPlaying;
+            
+            if (isPlaying) {
+                playIcon.classList.remove('fa-play', 'ml-1');
+                playIcon.classList.add('fa-pause');
+                btnPlayMusic.classList.add('playing-pulse');
+                audioVisualizer.classList.remove('hidden');
+                startDiscRotation();
+                playSyntheticMusic();
+            } else {
+                playIcon.classList.remove('fa-pause');
+                playIcon.classList.add('fa-play', 'ml-1');
+                btnPlayMusic.classList.remove('playing-pulse');
+                audioVisualizer.classList.add('hidden');
+                stopDiscRotation();
+                stopSyntheticMusic();
+            }
+            renderDynamicSections();
+        }
+
+        // --- SISTEMA DE DIÁLOGO / MODAL PERSONALIZADO ---
+        function askDeleteElement(type, id) {
+            currentDeleteType = type;
+            currentDeleteId = id;
+
+            let nameToDisplay = id;
+            if (type === 'song') {
+                const s = songs.find(x => x.id === id);
+                nameToDisplay = s ? `"${s.title}"` : 'Canción';
+            } else if (type === 'sfx') {
+                const f = effects.find(x => x.id === id);
+                nameToDisplay = f ? `"${f.label}"` : 'Efecto';
+            } else if (type === 'category') {
+                nameToDisplay = `la categoría "${id}" y todas sus canciones`;
+            }
+
+            document.getElementById('delete-item-name').innerText = nameToDisplay;
+
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+                modal.querySelector('.transform').classList.remove('scale-90');
+                modal.querySelector('.transform').classList.add('scale-100');
+            }, 10);
+
+            document.getElementById('btn-confirm-delete').onclick = confirmDeleteElement;
+        }
+
+        async function confirmDeleteElement() {
+            if (currentDeleteType === 'song') {
+                const s = songs.find(x => x.id === currentDeleteId);
+                if (s && s.audioId) {
+                    await deleteAudioFromDB(s.audioId); 
+                }
+                songs = songs.filter(s => s.id !== currentDeleteId);
+                if (currentSongId === currentDeleteId) {
+                    stopSyntheticMusic();
+                    isPlaying = false;
+                    currentSongId = null;
+                    hideMusicPlayer();
+                }
+            } else if (currentDeleteType === 'sfx') {
+                const f = effects.find(x => x.id === currentDeleteId);
+                if (f && f.sound.startsWith('custom_file_')) {
+                    await deleteAudioFromDB(f.sound); 
+                }
+                effects = effects.filter(f => f.id !== currentDeleteId);
+            } else if (currentDeleteType === 'category') {
+                const songsToDelete = songs.filter(s => s.category === currentDeleteId);
+                for (let s of songsToDelete) {
+                    if (s.audioId) await deleteAudioFromDB(s.audioId);
+                }
+                categories = categories.filter(c => c !== currentDeleteId);
+                songs = songs.filter(s => s.category !== currentDeleteId);
+                if (currentSongId) {
+                    const activeSongExists = songs.some(s => s.id === currentSongId);
+                    if (!activeSongExists) {
+                        stopSyntheticMusic();
+                        isPlaying = false;
+                        currentSongId = null;
+                        hideMusicPlayer();
+                    }
+                }
+            }
+
+            saveConsoleData();
+            closeConfirmModal();
+
+            // Actualizar vistas
+            renderSfxGrid();
+            renderConfigCategories();
+            renderConfigEffects();
+            renderCategoryTabs();
+            renderDynamicSections();
+            alertCustom("Elemento eliminado de la consola", "info");
+        }
+
+        function closeConfirmModal() {
+            const modal = document.getElementById('confirm-modal');
+            modal.classList.remove('opacity-100');
+            modal.querySelector('.transform').classList.remove('scale-100');
+            modal.querySelector('.transform').classList.add('scale-90');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+            currentDeleteId = null;
+            currentDeleteType = null;
+        }
+
+        // --- EMULACIÓN DE ALERTAS AMIGABLES ---
+        function alertCustom(message, type = "info") {
+            const alertBox = document.createElement('div');
+            alertBox.className = `fixed bottom-24 left-1/2 transform -translate-x-1/2 px-6 py-3 rounded-2xl text-white font-bold text-xs sm:text-sm shadow-lg z-50 transition-all duration-300 translate-y-10 opacity-0 ${type === "success" ? "bg-emerald-500" : "bg-blue-500"}`;
+            alertBox.innerText = message;
+            document.body.appendChild(alertBox);
+
+            setTimeout(() => {
+                alertBox.classList.remove('translate-y-10', 'opacity-0');
+                alertBox.classList.add('translate-y-0', 'opacity-100');
+            }, 50);
+
+            setTimeout(() => {
+                alertBox.classList.remove('translate-y-0', 'opacity-100');
+                alertBox.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => alertBox.remove(), 300);
+            }, 2500);
+        }
+
+        // --- CONTROL DE NAVEGACIÓN DE CANCIONES ---
+        function playNext() {
+            if(!currentSongId) return;
+            const currentIndex = songs.findIndex(s => s.id === currentSongId);
+            if (currentIndex === -1) return;
+            let nextIndex = (currentIndex + 1) % songs.length;
+            selectSong(songs[nextIndex].id);
+        }
+
+        function playPrevious() {
+            if(!currentSongId) return;
+            const currentIndex = songs.findIndex(s => s.id === currentSongId);
+            if (currentIndex === -1) return;
+            let prevIndex = (currentIndex - 1 + songs.length) % songs.length;
+            selectSong(songs[prevIndex].id);
+        }
+
+        function toggleLoop() {
+            isLooping = !isLooping;
+            if (isLooping) {
+                btnLoop.classList.remove('text-gray-400');
+                btnLoop.classList.add('text-kako-primary', 'bg-pink-50', 'shadow-sm');
+            } else {
+                btnLoop.classList.add('text-gray-400');
+                btnLoop.classList.remove('text-kako-primary', 'bg-pink-50', 'shadow-sm');
+            }
+        }
+
+        function toggleMuteMusic() {
+            isMuted = !isMuted;
+            const icon = btnMute.querySelector('i');
+            
+            if (isMuted) {
+                musicGainNode.gain.value = 0;
+                icon.className = 'fa-solid fa-volume-xmark';
+                btnMute.classList.add('text-red-500');
+                btnMute.classList.remove('text-gray-400');
+            } else {
+                musicGainNode.gain.value = musicVolume;
+                icon.className = 'fa-solid fa-volume-high';
+                btnMute.classList.remove('text-red-500');
+                btnMute.classList.add('text-gray-400');
+            }
+        }
+
+        function changeMusicVolume(value) {
+            musicVolume = parseFloat(value);
+            if (!isMuted && musicGainNode) {
+                musicGainNode.gain.value = musicVolume;
+            }
+            const percentage = (value * 100) + '%';
+            volMusicInput.style.background = `linear-gradient(to right, #ec4899 0%, #ec4899 ${percentage}, #e2e8f0 ${percentage}, #e2e8f0 100%)`;
+        }
+
+        function changeSfxVolume(value) {
+            sfxVolume = parseFloat(value);
+            if (sfxGainNode) {
+                sfxGainNode.gain.value = sfxVolume;
+            }
+            const percentage = (value * 100) + '%';
+            volSfxInput.style.background = `linear-gradient(to right, #f59e0b 0%, #f59e0b ${percentage}, #e2e8f0 ${percentage}, #e2e8f0 100%)`;
+        }
+
+        function startDiscRotation() {
+            clearInterval(rotationInterval);
+            rotationInterval = setInterval(() => {
+                rotationDegree += 1;
+                musicDisc.style.transform = `rotate(${rotationDegree}deg)`;
+            }, 20);
+        }
+
+        function stopDiscRotation() {
+            clearInterval(rotationInterval);
+        }
+
+        // --- MANEJO DE MODAL DE BIOGRAFÍA ---
+        function openBioModal() {
+            initAudioContext();
+            const modal = document.getElementById('bio-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+                modal.querySelector('.transform').classList.remove('scale-90');
+                modal.querySelector('.transform').classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeBioModal() {
+            const modal = document.getElementById('bio-modal');
+            modal.classList.opacity = 0;
+            modal.querySelector('.transform').classList.remove('scale-100');
+            modal.querySelector('.transform').classList.add('scale-90');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        // --- CREAR MODAL SFX NUEVO ---
+        function openAddEffectModal() {
+            initAudioContext();
+            const modal = document.getElementById('add-effect-modal');
+            modal.classList.remove('hidden');
+            setTimeout(() => {
+                modal.classList.add('opacity-100');
+                modal.querySelector('.transform').classList.remove('scale-90');
+                modal.querySelector('.transform').classList.add('scale-100');
+            }, 10);
+            selectEmoji('🛸');
+            document.getElementById('sfx-source-type').value = 'synth';
+            toggleSfxSourceFields();
+        }
+
+        function closeAddEffectModal() {
+            const modal = document.getElementById('add-effect-modal');
+            modal.classList.remove('opacity-100');
+            modal.querySelector('.transform').classList.remove('scale-100');
+            modal.querySelector('.transform').classList.add('scale-90');
+            setTimeout(() => modal.classList.add('hidden'), 300);
+        }
+
+        function selectEmoji(emoji) {
+            document.querySelectorAll('.emoji-opt').forEach(btn => {
+                if (btn.innerText === emoji) {
+                    btn.classList.add('bg-pink-100', 'border-kako-primary');
+                } else {
+                    btn.classList.remove('bg-pink-100', 'border-kako-primary');
+                }
+            });
+            document.getElementById('new-sfx-emoji').value = emoji;
+        }
+
+        async function saveNewEffect() {
+            const name = document.getElementById('new-sfx-name').value.trim() || 'Nuevo Sonido';
+            const emoji = document.getElementById('new-sfx-emoji').value;
+            const sourceType = document.getElementById('sfx-source-type').value;
+
+            let soundVal = '';
+            if (sourceType === 'upload') {
+                const fileInput = document.getElementById('new-sfx-file');
+                const file = fileInput.files[0];
+                if (!file) {
+                    alertCustom("Por favor selecciona un archivo de sonido.");
+                    return;
+                }
+                const uniqueSoundId = 'custom_file_sfx_' + Date.now();
+                try {
+                    await saveAudioToDB(uniqueSoundId, file);
+                    soundVal = uniqueSoundId; 
+                } catch(e) {
+                    alertCustom("Error guardando tu archivo de audio.");
+                    return;
+                }
+            } else {
+                soundVal = document.getElementById('new-sfx-sound').value;
+            }
+
+            effects.push({
+                id: 'custom_' + Date.now(),
+                label: name,
+                icon: emoji,
+                sound: soundVal,
+                deletable: true
+            });
+
+            saveConsoleData();
+            renderSfxGrid();
+            closeAddEffectModal();
+            
+            document.getElementById('new-sfx-name').value = '';
+            document.getElementById('new-sfx-file').value = '';
+            alertCustom("¡Efecto creado con éxito!", "success");
+        }
+
+        // --- SISTEMA DE SÍNTESIS DE AUDIO PROCEDURAL (SINFONÍAS Y SFX) ---
+        async function playSyntheticMusic() {
+            stopSyntheticMusic();
+            
+            const song = songs.find(s => s.id === currentSongId);
+            if (!song) return;
+
+            // REPRODUCCIÓN SI ES ARCHIVO REAL SUBIDO POR EL USUARIO
+            if (song.style === 'uploaded_file' && song.audioId) {
+                try {
+                    const audioBlob = await getAudioFromDB(song.audioId);
+                    if (!audioBlob) {
+                        alertCustom("El archivo de audio no pudo ser cargado.");
+                        return;
+                    }
+                    const arrayBuffer = await audioBlob.arrayBuffer();
+                    audioCtx.decodeAudioData(arrayBuffer, (decodedBuffer) => {
+                        activeCustomSource = audioCtx.createBufferSource();
+                        activeCustomSource.buffer = decodedBuffer;
+                        activeCustomSource.connect(musicGainNode);
+                        activeCustomSource.loop = isLooping;
+                        
+                        activeCustomSource.onended = () => {
+                            if (isPlaying && !isLooping) {
+                                playNext();
+                            }
+                        };
+                        activeCustomSource.start(0);
+                    }, (err) => {
+                        console.error("Error decodificando audio real:", err);
+                        alertCustom("Formato de audio no compatible o corrupto.");
+                    });
+                } catch(err) {
+                    console.error("Error cargando el archivo de IndexedDB:", err);
+                }
+                return;
+            }
+
+            // SINO, REPRODUCIR AUDIO PROCEDURAL SINTETIZADO
+            const osc = audioCtx.createOscillator();
+            const filter = audioCtx.createBiquadFilter();
+            const lfo = audioCtx.createOscillator();
+            const lfoGain = audioCtx.createGain();
+
+            let type = 'sine';
+            let freq = 261.63; 
+
+            if (song.style === 'baile') { type = 'square'; freq = 180; }
+            if (song.style === 'juegos') { type = 'sawtooth'; freq = 290; }
+            if (song.style === 'fondos') { type = 'triangle'; freq = 135; }
+
+            osc.type = type;
+            osc.frequency.value = freq;
+            
+            filter.type = 'lowpass';
+            filter.frequency.value = 1000;
+
+            lfo.type = 'sine';
+            lfo.frequency.value = (song.style === 'baile') ? 5 : 2; 
+            lfoGain.gain.value = 500;
+
+            lfo.connect(lfoGain);
+            lfoGain.connect(filter.frequency);
+
+            osc.connect(filter);
+            filter.connect(musicGainNode);
+
+            osc.start();
+            lfo.start();
+
+            activeOscillators.push({osc, lfo});
+            
+            // Fin de pista automático
+            setTimeout(() => {
+                if(isPlaying && currentSongId === song.id && song.style !== 'uploaded_file') {
+                    if(isLooping) {
+                        playSyntheticMusic(); 
+                    } else {
+                        playNext();
+                    }
+                }
+            }, 55000); 
+        }
+
+        function stopSyntheticMusic() {
+            // Detener osciladores sintéticos
+            activeOscillators.forEach(nodes => {
+                try {
+                    nodes.osc.stop();
+                    nodes.lfo.stop();
+                    nodes.osc.disconnect();
+                    nodes.lfo.disconnect();
+                } catch(e) {}
+            });
+            activeOscillators = [];
+
+            // Detener archivo real de usuario
+            if (activeCustomSource) {
+                try {
+                    activeCustomSource.stop();
+                    activeCustomSource.disconnect();
+                } catch(e) {}
+                activeCustomSource = null;
+            }
+        }
+
+        // --- REPRODUCIR EFECTOS DE AUDIO ---
+        async function playSfx(type, buttonElement) {
+            initAudioContext();
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+
+            // Retroalimentación visual
+            buttonElement.classList.add('shadow-neon-amber', 'scale-95');
+            setTimeout(() => buttonElement.classList.remove('shadow-neon-amber', 'scale-95'), 180);
+
+            // COMPORTAMIENTO SI EL SFX ES UN ARCHIVO DE AUDIO SUBIDO POR EL USUARIO
+            if (type.startsWith('custom_file_sfx_')) {
+                try {
+                    const audioBlob = await getAudioFromDB(type);
+                    if (!audioBlob) {
+                        alertCustom("Archivo de sonido no encontrado.");
+                        return;
+                    }
+                    const arrayBuffer = await audioBlob.arrayBuffer();
+                    audioCtx.decodeAudioData(arrayBuffer, (decodedBuffer) => {
+                        const fileSource = audioCtx.createBufferSource();
+                        fileSource.buffer = decodedBuffer;
+                        fileSource.connect(sfxGainNode);
+                        fileSource.start(0);
+                    }, (err) => {
+                        console.error("Error decodificando el efecto personalizado:", err);
+                    });
+                } catch(e) {
+                    console.error("Error al reproducir el efecto subido:", e);
+                }
+                return;
+            }
+
+            // REPRODUCCIÓN DE EFECTOS SINTETIZADOS PREESTABLECIDOS
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(sfxGainNode);
+            
+            const now = audioCtx.currentTime;
+
+            switch(type) {
+                case 'risa':
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(400, now);
+                    osc.frequency.exponentialRampToValueAtTime(600, now + 0.12);
+                    gainNode.gain.setValueAtTime(0, now);
+                    gainNode.gain.linearRampToValueAtTime(0.8, now + 0.05);
+                    gainNode.gain.linearRampToValueAtTime(0, now + 0.18);
+                    osc.start(now);
+                    osc.stop(now + 0.18);
+                    
+                    setTimeout(() => {
+                        const osc2 = audioCtx.createOscillator();
+                        const gain2 = audioCtx.createGain();
+                        osc2.connect(gain2); gain2.connect(sfxGainNode);
+                        osc2.type = 'triangle';
+                        osc2.frequency.setValueAtTime(470, audioCtx.currentTime);
+                        osc2.frequency.exponentialRampToValueAtTime(670, audioCtx.currentTime + 0.12);
+                        gain2.gain.setValueAtTime(0, audioCtx.currentTime);
+                        gain2.gain.linearRampToValueAtTime(0.8, audioCtx.currentTime + 0.05);
+                        gain2.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.18);
+                        osc2.start(); osc2.stop(audioCtx.currentTime + 0.18);
+                    }, 150);
+                    break;
+                    
+                case 'aplausos':
+                    const bufferSize = audioCtx.sampleRate * 0.8; 
+                    const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+                    const data = buffer.getChannelData(0);
+                    for (let i = 0; i < bufferSize; i++) {
+                        data[i] = Math.random() * 2 - 1; 
+                    }
+                    const noise = audioCtx.createBufferSource();
+                    noise.buffer = buffer;
+                    
+                    const bandpass = audioCtx.createBiquadFilter();
+                    bandpass.type = 'bandpass';
+                    bandpass.frequency.value = 1200;
+                    bandpass.Q.value = 0.5;
+                    
+                    const env = audioCtx.createGain();
+                    env.gain.setValueAtTime(0, now);
+                    env.gain.linearRampToValueAtTime(0.75, now + 0.08); 
+                    env.gain.exponentialRampToValueAtTime(0.01, now + 0.75); 
+                    
+                    noise.connect(bandpass);
+                    bandpass.connect(env);
+                    env.connect(sfxGainNode);
+                    
+                    noise.start(now);
+                    noise.stop(now + 0.75);
+                    break;
+
+                case 'wow':
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(200, now);
+                    osc.frequency.exponentialRampToValueAtTime(800, now + 0.3);
+                    gainNode.gain.setValueAtTime(0, now);
+                    gainNode.gain.linearRampToValueAtTime(0.9, now + 0.12);
+                    gainNode.gain.linearRampToValueAtTime(0, now + 0.45);
+                    osc.start(now);
+                    osc.stop(now + 0.45);
+                    break;
+
+                case 'suspenso':
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(70, now);
+                    
+                    const filter = audioCtx.createBiquadFilter();
+                    filter.type = 'lowpass';
+                    filter.frequency.value = 280;
+                    osc.disconnect(gainNode);
+                    osc.connect(filter);
+                    filter.connect(gainNode);
+
+                    gainNode.gain.setValueAtTime(0, now);
+                    gainNode.gain.linearRampToValueAtTime(0.95, now + 0.5); 
+                    gainNode.gain.linearRampToValueAtTime(0, now + 2.2); 
+                    osc.start(now);
+                    osc.stop(now + 2.2);
+                    break;
+                    
+                case 'bocina':
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(300, now);
+                    osc.frequency.linearRampToValueAtTime(240, now + 0.22);
+                    gainNode.gain.setValueAtTime(0.8, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.32);
+
+                    const subHarm = audioCtx.createOscillator();
+                    subHarm.type = 'sawtooth';
+                    subHarm.frequency.setValueAtTime(350, now);
+                    subHarm.frequency.linearRampToValueAtTime(290, now + 0.22);
+                    subHarm.connect(gainNode);
+
+                    osc.start(now);
+                    subHarm.start(now);
+                    osc.stop(now + 0.32);
+                    subHarm.stop(now + 0.32);
+                    break;
+                    
+                case 'fiesta':
+                    osc.type = 'triangle';
+                    gainNode.gain.setValueAtTime(0.65, now);
+                    const notes = [523.25, 659.25, 783.99, 1046.50]; 
+                    let delay = 0;
+                    notes.forEach((noteFreq) => {
+                        osc.frequency.setValueAtTime(noteFreq, now + delay);
+                        delay += 0.08;
+                    });
+                    gainNode.gain.linearRampToValueAtTime(0, now + 0.38);
+                    osc.start(now);
+                    osc.stop(now + 0.38);
+                    break;
+
+                case 'laser':
+                    osc.type = 'sawtooth';
+                    osc.frequency.setValueAtTime(880, now);
+                    osc.frequency.exponentialRampToValueAtTime(110, now + 0.28);
+                    gainNode.gain.setValueAtTime(0.7, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                    break;
+
+                case 'moneda':
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(523.25, now); 
+                    osc.frequency.setValueAtTime(880, now + 0.08); 
+                    gainNode.gain.setValueAtTime(0.6, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+                    osc.start(now);
+                    osc.stop(now + 0.3);
+                    break;
+
+                case 'boing':
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(140, now);
+                    osc.frequency.quadraticCurveToValueAtTime(400, now + 0.12, 180);
+                    gainNode.gain.setValueAtTime(0.8, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+                    osc.start(now);
+                    osc.stop(now + 0.28);
+                    break;
+
+                case 'campana':
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(987.77, now);
+                    gainNode.gain.setValueAtTime(0.85, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.001, now + 1.1);
+                    osc.start(now);
+                    osc.stop(now + 1.1);
+                    break;
+
+                case 'pato':
+                    osc.type = 'square';
+                    osc.frequency.setValueAtTime(260, now);
+                    const quackFilter = audioCtx.createBiquadFilter();
+                    quackFilter.type = 'bandpass';
+                    quackFilter.frequency.setValueAtTime(1100, now);
+                    quackFilter.Q.setValueAtTime(1.4, now);
+                    osc.disconnect(gainNode);
+                    osc.connect(quackFilter);
+                    quackFilter.connect(gainNode);
+                    gainNode.gain.setValueAtTime(0.75, now);
+                    gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.15);
+                    osc.start(now);
+                    osc.stop(now + 0.15);
+                    break;
+
+                case 'explosion':
+                    const expSize = audioCtx.sampleRate * 0.5;
+                    const expBuffer = audioCtx.createBuffer(1, expSize, audioCtx.sampleRate);
+                    const expData = expBuffer.getChannelData(0);
+                    for (let i = 0; i < expSize; i++) expData[i] = Math.random() * 2 - 1;
+                    const expSource = audioCtx.createBufferSource();
+                    expSource.buffer = expBuffer;
+                    const lowpass = audioCtx.createBiquadFilter();
+                    lowpass.type = 'lowpass';
+                    lowpass.frequency.value = 260;
+                    const expGain = audioCtx.createGain();
+                    expGain.gain.setValueAtTime(0.9, now);
+                    expGain.gain.exponentialRampToValueAtTime(0.01, now + 0.5);
+                    expSource.connect(lowpass);
+                    lowpass.connect(expGain);
+                    expGain.connect(sfxGainNode);
+                    expSource.start(now);
+                    expSource.stop(now + 0.5);
+                    break;
+            }
+        }
+
+        // --- INICIALIZADOR PRINCIPAL CON SPLASH SCREEN ---
+        window.onload = () => {
+            loadConsoleData();
+
+            changeMusicVolume(0.7);
+            changeSfxVolume(1.0);
+
+            // Transición del Splash screen al destello y luego a la app
+            setTimeout(() => {
+                const splash = document.getElementById('splash-screen');
+                const destello = document.getElementById('destello');
+
+                destello.classList.remove('opacity-0');
+                destello.classList.add('opacity-100');
+
+                setTimeout(() => {
+                    splash.style.display = 'none'; 
+                    destello.classList.remove('opacity-100');
+                    destello.classList.add('opacity-0');
+                    
+                    document.body.addEventListener('click', () => {
+                        initAudioContext();
+                    }, { once: true });
+                }, 300); 
+
+            }, 2500); 
+        };
+    </script>
+</body>
+</html>
